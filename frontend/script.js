@@ -95,7 +95,7 @@ async function copyToClipboard(text, label) {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    showToast(`${label} copied to clipboard!`, 'info');
+    showToast(`${label} copied`, 'info');
   } catch (err) {
     showToast('Failed to copy', 'error');
   }
@@ -126,7 +126,7 @@ async function generateWallet() {
     els.mineRewardAddress.value = data.publicKey;
 
     await updateBalance(data.publicKey);
-    showToast('Wallet generated successfully!', 'success');
+    showToast('Wallet ready', 'success');
   } catch (e) {
     showToast('Error generating wallet', 'error');
   }
@@ -170,7 +170,7 @@ async function sendTransaction() {
     const data = await res.json();
     if (data.error) throw new Error(data.error);
 
-    showToast('Transaction added to mempool!', 'success');
+    showToast('Added to the mempool', 'success');
     els.txTo.value = '';
     els.txAmount.value = '';
     fetchPending();
@@ -248,7 +248,7 @@ async function mineBlock() {
     const data = await res.json();
     stopMiningVisuals(data.block);
 
-    showToast(`Block #${data.block.index} mined! Nonce: ${data.block.nonce}`, 'success');
+    showToast(`Block ${data.block.index} mined at nonce ${data.block.nonce}`, 'success');
 
     // Refresh all data
     fetchChain();
@@ -326,15 +326,15 @@ async function validateChain() {
 
     if (data.isValid) {
       brokenBlockIndex = null;
-      els.validationResult.innerHTML = '✅ Chain is VALID — All hashes verified';
+      els.validationResult.innerHTML = 'Chain is valid. Every hash and link checks out.';
       els.validationResult.className = 'status-indicator status-valid';
-      showToast('Blockchain integrity verified!', 'success');
+      showToast('Chain verified', 'success');
     } else {
       brokenBlockIndex = data.brokenBlockIndex;
       els.validationResult.innerHTML =
-        `❌ Chain is INVALID<br><small>${data.reason}</small>`;
+        `Chain is invalid<small>${data.reason}</small>`;
       els.validationResult.className = 'status-indicator status-invalid';
-      showToast(`Tampering detected at Block #${data.brokenBlockIndex}!`, 'error');
+      showToast(`Tampering found at block ${data.brokenBlockIndex}`, 'error');
     }
 
     // Re-render chain to highlight the broken block
@@ -356,7 +356,7 @@ async function tamperBlock() {
       body: JSON.stringify({ blockIndex: 1 })
     });
 
-    showToast('Block #1 tampered with malicious transaction!', 'error');
+    showToast('Block 1 rewritten. Run validation to catch it.', 'error');
     fetchChain();
   } catch (e) {
     showToast('Tamper failed — mine a block first', 'error');
@@ -380,7 +380,7 @@ async function resetBlockchain() {
     els.mineRewardAddress.value = '';
     els.validationResult.textContent = '';
     els.validationResult.className = 'status-indicator';
-    els.historyResults.innerHTML = '<p class="dim">Enter an address above to view transaction history.</p>';
+    els.historyResults.innerHTML = '<p class="dim">Search an address to see what it sent and received.</p>';
 
     fetchChain();
     fetchPending();
@@ -420,9 +420,9 @@ async function searchHistory() {
 
       return `
         <div class="history-item ${tx.type}">
-          <div style="flex: 1">
-            <div style="font-weight: 600">${tx.type === 'sent' ? '↗ Sent to' : '↙ Received from'} ${counterparty}</div>
-            <div class="history-meta">Block #${tx.blockIndex} • ${date}</div>
+          <div class="history-main">
+            <div>${tx.type === 'sent' ? 'Sent to' : 'Received from'} ${counterparty}</div>
+            <div class="history-meta">Block ${tx.blockIndex} · ${date}</div>
           </div>
           <div class="history-amount ${tx.type}">${sign}${tx.amount} MC</div>
         </div>
@@ -450,12 +450,12 @@ async function fetchChain() {
       // Build transaction HTML
       let txHtml = '';
       if (block.transactions.length === 0) {
-        txHtml = '<div class="tx-item">No transactions (Genesis Block)</div>';
+        txHtml = '<div class="tx-item">No transactions (genesis block)</div>';
       } else {
         block.transactions.forEach(tx => {
           const from = tx.fromAddress
             ? tx.fromAddress.substring(0, 12) + '...'
-            : 'System (Reward)';
+            : 'System (reward)';
           const to = tx.toAddress.substring(0, 12) + '...';
           txHtml += `<div class="tx-item">
             ${from} → ${to}: <strong>${tx.amount} MC</strong>
@@ -470,22 +470,23 @@ async function fetchChain() {
       const html = `
         <div class="${cardClass}" id="block-${block.index}">
           <div class="block-header">
-            <span class="block-index">Block #${block.index}</span>
+            <span class="block-index">Block ${block.index}</span>
             <span class="block-time">${date}</span>
           </div>
           <div class="hash-row">
-            <span class="hash-label">Hash:</span>
+            <span class="hash-label">Hash</span>
             <span class="hash-value">${block.hash}</span>
           </div>
           <div class="hash-row">
-            <span class="hash-label">Prev Hash:</span>
+            <span class="hash-label">Previous</span>
             <span class="prev-hash-value">${block.previousHash}</span>
           </div>
-          <div class="hash-row" style="color: #666; font-size: 0.78rem">
-            Nonce: ${block.nonce}
+          <div class="hash-row">
+            <span class="hash-label">Nonce</span>
+            <span class="nonce-value">${block.nonce}</span>
           </div>
           <div class="tx-container">
-            <div class="tx-header">Transactions (${block.transactions.length})</div>
+            <div class="tx-header">Transactions · ${block.transactions.length}</div>
             ${txHtml}
           </div>
         </div>

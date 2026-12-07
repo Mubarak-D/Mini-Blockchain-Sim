@@ -3,147 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="MiniCoin — an educational cryptocurrency and blockchain simulator demonstrating Proof of Work, SHA-256 hashing, and chain validation.">
-    <title>MiniCoin — Blockchain Simulator</title>
+    <meta name="description" content="MiniCoin, an educational blockchain simulator: generate a wallet, send coins, mine blocks with Proof of Work and watch tamper detection break the chain.">
+    <title>MiniCoin, a blockchain simulator</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314120f'/><rect x='7' y='7' width='8' height='8' rx='1.5' fill='%23f0a541'/><rect x='17' y='17' width='8' height='8' rx='1.5' fill='none' stroke='%23f0a541' stroke-width='2'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="background-elements">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-        <div class="blob blob-3"></div>
-    </div>
+    <a class="skip-link" href="#explorerCard">Skip to the chain</a>
 
-    <!-- Mining Overlay — shown during block mining -->
-    <div id="miningOverlay" class="mining-overlay hidden">
-        <div class="mining-modal glass">
-            <div class="mining-spinner"></div>
-            <h2>Mining in Progress...</h2>
-            <p class="mining-subtitle">Searching for a valid hash with <span id="overlayDifficulty">3</span> leading zeros</p>
-            <div class="mining-stats">
+    <!-- Mining overlay, shown while a block is being mined -->
+    <div id="miningOverlay" class="mining-overlay hidden" role="status" aria-live="polite">
+        <div class="mining-modal">
+            <div class="mining-bar" aria-hidden="true"><span></span></div>
+            <h2>Mining block</h2>
+            <p class="mining-subtitle">Looking for a hash that starts with <span id="overlayDifficulty">3</span> zeros</p>
+            <dl class="mining-stats">
                 <div class="mining-stat">
-                    <span class="stat-label">Nonce</span>
-                    <span class="stat-value" id="miningNonce">0</span>
+                    <dt class="stat-label">Nonce</dt>
+                    <dd class="stat-value" id="miningNonce">0</dd>
                 </div>
                 <div class="mining-stat">
-                    <span class="stat-label">Current Hash</span>
-                    <span class="stat-value hash-flash" id="miningHash">0000000000000000000000000000000000000000000000000000000000000000</span>
+                    <dt class="stat-label">Current hash</dt>
+                    <dd class="stat-value hash-flash" id="miningHash">0000000000000000000000000000000000000000000000000000000000000000</dd>
                 </div>
-            </div>
+            </dl>
         </div>
     </div>
 
     <div class="container">
-        <header>
-            <h1>Mini<span class="neon-text">Coin</span></h1>
-            <p class="subtitle">Cryptocurrency & Blockchain Simulator</p>
-            <div class="network-bar">
-                <span>Difficulty: <strong id="networkDifficulty">3</strong> <span class="dim">(hash must start with <code id="difficultyTarget">000</code>)</span></span>
-                <span>Chain Length: <strong id="chainLength">1</strong></span>
-                <span>Mining Reward: <strong id="miningRewardDisplay">100</strong> MC</span>
+        <header class="masthead">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+                <div>
+                    <h1>MiniCoin</h1>
+                    <p class="subtitle">A blockchain you can break. Make a wallet, send coins, mine a block, then tamper with it and watch validation fail.</p>
+                </div>
             </div>
+            <dl class="network-bar" aria-label="Network">
+                <div><dt>Difficulty</dt><dd><strong id="networkDifficulty">3</strong> <code id="difficultyTarget">000</code></dd></div>
+                <div><dt>Blocks</dt><dd><strong id="chainLength">1</strong></dd></div>
+                <div><dt>Reward</dt><dd><strong id="miningRewardDisplay">100</strong> MC</dd></div>
+            </dl>
         </header>
 
-        <div class="grid-layout">
-            <!-- Left Column: Actions -->
+        <main class="grid-layout">
             <div class="left-panel">
-                <!-- Wallet Generator -->
-                <section class="card glass" id="walletCard">
-                    <h2>🔑 Wallet Generator</h2>
-                    <button id="generateWalletBtn" class="btn primary">Generate Key Pair</button>
+                <section class="card" id="walletCard">
+                    <h2><span class="step">01</span>Wallet</h2>
+                    <button id="generateWalletBtn" class="btn primary">Generate key pair</button>
                     <div class="input-group">
-                        <label>Public Key (Address)</label>
+                        <label for="publicKey">Public key (address)</label>
                         <div class="input-with-btn">
-                            <input type="text" id="publicKey" readonly placeholder="Click generate...">
-                            <button class="btn-copy" id="copyPublicBtn" title="Copy Address">📋</button>
+                            <input type="text" id="publicKey" readonly placeholder="Generate a key pair first">
+                            <button class="btn-copy" id="copyPublicBtn" title="Copy address" aria-label="Copy address">Copy</button>
                         </div>
                     </div>
                     <div class="input-group">
-                        <label>Private Key</label>
+                        <label for="privateKey">Private key</label>
                         <div class="input-with-btn">
-                            <input type="password" id="privateKey" readonly placeholder="Click generate...">
-                            <button class="btn-copy" id="copyPrivateBtn" title="Copy Private Key">📋</button>
+                            <input type="password" id="privateKey" readonly placeholder="Hidden">
+                            <button class="btn-copy" id="copyPrivateBtn" title="Copy private key" aria-label="Copy private key">Copy</button>
                         </div>
                     </div>
-                    <div class="input-group">
-                        <label>Balance</label>
+                    <div class="balance">
+                        <span class="stat-label">Balance</span>
                         <div class="balance-display" id="walletBalance">0 MC</div>
                     </div>
                 </section>
 
-                <!-- Send Transaction -->
-                <section class="card glass" id="transactionCard">
-                    <h2>💸 Send Transaction</h2>
+                <section class="card" id="transactionCard">
+                    <h2><span class="step">02</span>Send</h2>
                     <div class="input-group">
-                        <label>From Address</label>
+                        <label for="txFrom">From</label>
                         <input type="text" id="txFrom" placeholder="Sender public key">
                     </div>
                     <div class="input-group">
-                        <label>To Address</label>
+                        <label for="txTo">To</label>
                         <input type="text" id="txTo" placeholder="Recipient public key">
                     </div>
                     <div class="input-group">
-                        <label>Amount</label>
-                        <input type="number" id="txAmount" placeholder="0.00" min="0.01" step="0.01">
+                        <label for="txAmount">Amount (MC)</label>
+                        <input type="number" id="txAmount" placeholder="0.00" min="0.01" step="0.01" inputmode="decimal">
                     </div>
-                    <button id="sendTxBtn" class="btn">Send to Mempool</button>
+                    <button id="sendTxBtn" class="btn">Add to mempool</button>
                 </section>
 
-                <!-- Mempool & Mining -->
-                <section class="card glass" id="miningCard">
-                    <h2>⛏️ Mempool & Miner</h2>
-                    <p>Pending Transactions: <span id="pendingCount" class="neon-text">0</span></p>
+                <section class="card" id="miningCard">
+                    <h2><span class="step">03</span>Mine <span class="count-badge"><span id="pendingCount">0</span> pending</span></h2>
                     <div id="mempoolList" class="mempool-list"></div>
                     <div class="input-group">
-                        <label>Miner Reward Address</label>
+                        <label for="mineRewardAddress">Reward address</label>
                         <input type="text" id="mineRewardAddress" placeholder="Your public key">
                     </div>
-                    <button id="mineBtn" class="btn primary glow">⛏️ Mine Block</button>
+                    <button id="mineBtn" class="btn primary">Mine block</button>
                 </section>
 
-                <!-- Transaction History -->
-                <section class="card glass" id="historyCard">
-                    <h2>📜 Transaction History</h2>
+                <section class="card" id="adminCard">
+                    <h2><span class="step">04</span>Verify</h2>
+                    <p class="hint">Tampering rewrites a transaction in block 1 without re-mining it. Validation should catch it.</p>
+                    <div class="flex-buttons">
+                        <button id="validateBtn" class="btn">Validate chain</button>
+                        <button id="tamperBtn" class="btn danger">Tamper block 1</button>
+                    </div>
+                    <div id="validationResult" class="status-indicator" role="status" aria-live="polite"></div>
+                    <button id="resetBtn" class="btn-text">Reset to genesis</button>
+                </section>
+
+                <section class="card" id="historyCard">
+                    <h2><span class="step">05</span>History</h2>
                     <div class="input-group">
-                        <label>Lookup Address</label>
+                        <label for="historyAddress">Address</label>
                         <div class="input-with-btn">
-                            <input type="text" id="historyAddress" placeholder="Enter address to search...">
+                            <input type="text" id="historyAddress" placeholder="Paste an address">
                             <button id="historyBtn" class="btn btn-sm">Search</button>
                         </div>
                     </div>
                     <div id="historyResults" class="history-results">
-                        <p class="dim">Enter an address above to view transaction history.</p>
+                        <p class="dim">Search an address to see what it sent and received.</p>
                     </div>
-                </section>
-                
-                <!-- Admin / Tools -->
-                <section class="card glass" id="adminCard">
-                    <h2>🛠️ Admin Tools</h2>
-                    <div class="flex-buttons">
-                        <button id="validateBtn" class="btn">Validate Chain</button>
-                        <button id="tamperBtn" class="btn danger">Tamper Block 1</button>
-                    </div>
-                    <div class="flex-buttons" style="margin-top: 0.5rem">
-                        <button id="resetBtn" class="btn danger">🔄 Reset Blockchain</button>
-                    </div>
-                    <div id="validationResult" class="status-indicator"></div>
                 </section>
             </div>
 
-            <!-- Right Column: Blockchain Explorer -->
             <div class="right-panel">
-                <section class="card glass full-height" id="explorerCard">
-                    <h2>🔗 Blockchain Explorer</h2>
+                <section class="card explorer" id="explorerCard" tabindex="-1">
+                    <h2>Chain explorer</h2>
                     <div class="chain-container" id="blockchainDisplay">
-                        <div class="loader">Loading chain...</div>
+                        <div class="loader">Loading chain</div>
                     </div>
                 </section>
             </div>
-        </div>
+        </main>
 
         <footer>
-            <p>MiniCoin Simulator — For educational purposes only. Not a real cryptocurrency.</p>
+            <p>MiniCoin is a teaching simulator. The coins are not real, and keys are made and used on the local server, so never paste a real key here.</p>
         </footer>
     </div>
 
