@@ -95,7 +95,7 @@ async function copyToClipboard(text, label) {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    showToast(`${label} copied to clipboard!`, 'info');
+    showToast(`${label} copied`, 'info');
   } catch (err) {
     showToast('Failed to copy', 'error');
   }
@@ -248,7 +248,7 @@ async function mineBlock() {
     const data = await res.json();
     stopMiningVisuals(data.block);
 
-    showToast(`Block #${data.block.index} mined! Nonce: ${data.block.nonce}`, 'success');
+    showToast(`Block ${data.block.index} mined at nonce ${data.block.nonce}`, 'success');
 
     // Refresh all data
     fetchChain();
